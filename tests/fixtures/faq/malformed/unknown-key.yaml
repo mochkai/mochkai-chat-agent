@@ -1,0 +1,6 @@
+version: 1
+rules:
+  - id: tech-stack
+    match: ["stack"]
+    answer: "He mostly works with Python."
+    regex: "stack|tech"

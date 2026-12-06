@@ -1,0 +1,21 @@
+# Fixture FAQ rules for the router and Fallback Responder tests.
+version: 1
+rules:
+  - id: tech-stack
+    match:
+      - "tech stack"
+      - "stack"
+      - "technologies"
+    answer: "He mostly works with Python, TypeScript and AWS."
+    links:
+      - label: "GitHub"
+        url: "https://github.com/example"
+  - id: location
+    match:
+      - "where is he based"
+      - "time zone"
+    answer: "He works remotely from the Pacific time zone."
+  - id: whats-up
+    match:
+      - "what's up"
+    answer: "Not much, thanks for asking."

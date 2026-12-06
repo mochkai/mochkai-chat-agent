@@ -1,0 +1,5 @@
+version: 1
+rules:
+  - id: "Tech Stack!"
+    match: ["stack"]
+    answer: "He mostly works with Python."

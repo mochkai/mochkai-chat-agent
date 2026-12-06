@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - id: tech-stack
+    match: ["stack"]
+    answer: "He mostly works with Python."
+    links:
+      - label: "GitHub"
+        url: "ftp://example.com/code"

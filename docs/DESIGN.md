@@ -43,12 +43,12 @@ Tone comes from the **Personality Profile**, which is always in the prompt. Cont
 
 | Node | Role |
 |---|---|
-| `router` | Cheap, deterministic routing. Sends a question to the Fallback Responder when it matches a known FAQ keyword rule **or** the kill switch is on. Otherwise sends it to `assistant`. |
-| `fallback_responder` | Keyword/rule-based answers and links to resources. No LLM. Also the only path while the kill switch is on. |
+| `router` | Cheap, deterministic routing (no LLM). Sends a question to the Fallback Responder when the kill switch is on **or** a short question matches an **FAQ Rule** (see section 5, "FAQ rules"). Otherwise sends it to `assistant`. |
+| `fallback_responder` | Answers from the matching FAQ Rule, with its links. No LLM. Also the only path while the kill switch is on: with no matching rule it gives a generic answer saying the Assistant is temporarily limited, linking the portfolio and the contact page. |
 | `assistant` | Claude Haiku on Bedrock with the Personality Profile and scope rules in the system prompt. Decides whether to call tools. Handles answers, Contact Redirects and declines. |
 | `search_knowledge` (tool) | Embeds the query with Titan v2 and searches the S3 Vectors index; returns Knowledge Base chunks with their source files. |
 
-**State:** the message history plus retrieved sources (used by the live "how I answered" panel). **Persistence:** a LangGraph checkpointer backed by DynamoDB, one thread per conversation, expiring after about a day.
+**State:** the message history plus retrieved sources (used by the live "how I answered" panel). Fallback Responder replies are ordinary AI messages in that history: the text ends with a markdown list of the links, and `response_metadata` holds `{"route": "fallback", "rule": <rule id or null>, "links": [{"label", "url"}]}` so the command-line chat and the API can render the links. The kill-switch reader is a `KillSwitch` passed to the graph factory (`StaticKillSwitch` locally and in tests; the DynamoDB reader comes in M5), read once per turn. **Persistence:** a LangGraph checkpointer backed by DynamoDB, one thread per conversation, expiring after about a day.
 
 ### When does the question become a vector?
 
@@ -117,6 +117,30 @@ Ingest skips `README.md` and templates (file names starting with `_`, or exactly
 
 ![Ingest pipeline](diagrams/ingest-pipeline.png)
 
+### FAQ rules
+
+`knowledge/faq.yaml`, written by the Owner, holds the **FAQ Rules** (`src/mochkai/fallback/`). It is validated on load (Pydantic): unknown keys are rejected, ids must be unique lowercase slugs, every rule needs at least one phrase with a letter or digit and a non-empty answer, and link URLs must be http(s). A malformed file stops startup with a message naming the file and the rule; a missing file means no rules.
+
+```yaml
+version: 1
+rules:
+  - id: tech-stack            # unique slug
+    match:                    # keyword phrases; any one triggers the rule
+      - "tech stack"
+      - "technologies"
+    answer: "..."             # markdown, third person about the Owner
+    links:                    # optional
+      - label: "GitHub"
+        url: "https://github.com/..."
+```
+
+Matching is deterministic and uses plain phrases, not regexes, so the file stays safe and easy to edit:
+
+- The Visitor's message and each phrase are normalized the same way: Unicode NFKC, lowercase, apostrophes removed ("what's" becomes "whats"), other punctuation turned into spaces, whitespace collapsed.
+- A phrase matches when its words appear in the message next to each other, as whole words ("stack" does not match "haystack").
+- Only messages of at most `MOCHKAI_FAQ_MAX_WORDS` words (default 12) are checked, so a long, complex question that happens to contain a keyword still reaches the `assistant`.
+- Rules are checked in file order; the first rule with a matching phrase wins.
+
 ## 6. Proposed repository layout
 
 ```
@@ -178,7 +202,7 @@ The chat UI lives in the portfolio repo, and its components follow the portfolio
 ## 12. Open questions (decide at the relevant milestone)
 
 - ~~Chunking strategy and chunk size for the Knowledge Base (M2).~~ **Decided:** chunk by heading, about 500 tokens per chunk (estimated as characters / 4), splitting long sections on paragraphs. See [ADR-0003](adr/0003-heading-based-chunking.md) and section 5.
-- Format of the FAQ keyword rules and how the router matches them (M3).
+- ~~Format of the FAQ keyword rules and how the router matches them (M3).~~ **Decided:** `knowledge/faq.yaml` (version 1) lists rules with an id, keyword phrases, a markdown answer and optional links, validated on load. A rule matches when one of its phrases appears as whole, contiguous words in a normalized message of at most 12 words; rules are checked in file order, no regexes. See section 5, "FAQ rules".
 - Concrete limits: max message length, turns per conversation, requests per IP per hour (M4).
 - API contract: request and response shape, and the SSE event types used for the live panel (M4/M6).
 - Lambda authorizer for the Turnstile check (moving verification into API Gateway) versus keeping it in the Chat API (M5).

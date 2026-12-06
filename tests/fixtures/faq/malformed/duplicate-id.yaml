@@ -1,0 +1,8 @@
+version: 1
+rules:
+  - id: tech-stack
+    match: ["stack"]
+    answer: "First."
+  - id: tech-stack
+    match: ["technologies"]
+    answer: "Second."
