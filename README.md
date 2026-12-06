@@ -2,12 +2,12 @@
 
 A chat assistant for my portfolio that answers questions about my career, projects and personality. It is built from scratch with **Python** and **LangGraph** and deployed serverless on **AWS** with **CDK**.
 
-> 🚧 **Status: design phase.** Nothing is implemented yet. See the [design](docs/DESIGN.md) and the [milestones](docs/DESIGN.md#10-milestones).
+> 🚧 **Status: milestone 1 (local command-line chat).** See the [design](docs/DESIGN.md) and the [milestones](docs/DESIGN.md#10-milestones).
 
 ## Why this exists
 
-1. **To learn.** I'm an experienced TypeScript engineer, and this project is how I get hands-on with Python, LangGraph agents and AWS CDK, built with Claude Code as a coding partner.
-2. **To show.** Recruiters and hiring managers visiting my portfolio can ask about my work and get grounded answers. They can also watch how the agent decides what to do.
+1. **To show.** Recruiters and hiring managers visiting my portfolio can ask about my work and get grounded answers. They can also watch how the agent decides what to do.
+2. **To learn (later).** I'm an experienced TypeScript engineer. Claude Code builds this project fast; getting hands-on with the Python, LangGraph and AWS CDK internals comes in a later pass.
 
 ## What it does
 
@@ -53,4 +53,41 @@ uv run pyright                           # type check (strict)
 uv run pytest                            # run the tests
 ```
 
-The chat itself arrives with milestone 1.
+### Local chat (milestone 1)
+
+The local chat talks to real Amazon Bedrock in `us-west-2`, so it needs AWS credentials that boto3 can find (for example `AWS_PROFILE=...` or `aws sso login`) and access to the Claude models in that account.
+
+```bash
+uv run mochkai-chat                      # Claude Haiku (default)
+uv run mochkai-chat --model sonnet       # Claude Sonnet
+uv run mochkai-chat --conversation-id demo-1
+```
+
+Inside the chat, `/new` starts a new conversation and `/quit` (or Ctrl-D) leaves. Follow-up questions see the earlier turns of the same conversation; memory is in-process only for now.
+
+The system prompt is built from the Knowledge Base: `knowledge/personality.md`, `knowledge/off-limits.md` and every file in `knowledge/work-history/`. The shipped files are templates for the Owner to replace.
+
+**Settings** (environment variables, see `src/mochkai/settings.py` and [`.env.example`](.env.example)):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MOCHKAI_MODEL` | `haiku` | `haiku` or `sonnet` (the `--model` flag overrides it) |
+| `MOCHKAI_HAIKU_MODEL_ID` | `us.anthropic.claude-haiku-5-5` | Bedrock inference profile for Haiku |
+| `MOCHKAI_SONNET_MODEL_ID` | `us.anthropic.claude-sonnet-5-5` | Bedrock inference profile for Sonnet |
+| `MOCHKAI_AWS_REGION` | `us-west-2` | Bedrock Region |
+| `MOCHKAI_MAX_TOKENS` | `1024` | Max tokens per reply |
+| `MOCHKAI_TEMPERATURE` | model default | Sampling temperature (0 to 1) |
+| `MOCHKAI_KNOWLEDGE_DIR` | `knowledge` | Knowledge Base folder |
+| `MOCHKAI_OWNER_NAME` | `Thiago` | How the Assistant names the Owner |
+| `MOCHKAI_CONTACT_URL` | unset | Contact page used in Contact Redirects |
+
+**LangSmith tracing** is controlled by LangSmith's own environment variables only; nothing in the code turns it on:
+
+| Variable | Purpose |
+|---|---|
+| `LANGSMITH_TRACING=true` | Turns tracing on |
+| `LANGSMITH_API_KEY` | Your LangSmith API key |
+| `LANGSMITH_PROJECT` | Project name for the traces (optional, defaults to `default`) |
+| `LANGSMITH_ENDPOINT` | Only for a non-default LangSmith region (optional) |
+
+The chat prints whether tracing is on when it starts. Nothing reads `.env` automatically; load it into your shell first, for example `set -a; source .env; set +a`.
