@@ -6,7 +6,7 @@ A chat assistant for my portfolio that answers questions about my career, projec
 
 ## Why this exists
 
-1. **To learn.** I'm an experienced TypeScript engineer, and this project is how I learn Python, LangGraph agents and AWS CDK by building every piece myself.
+1. **To learn.** I'm an experienced TypeScript engineer, and this project is how I get hands-on with Python, LangGraph agents and AWS CDK, built with Claude Code as a coding partner.
 2. **To show.** Recruiters and hiring managers visiting my portfolio can ask about my work and get grounded answers. They can also watch how the agent decides what to do.
 
 ## What it does

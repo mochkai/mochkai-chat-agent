@@ -156,10 +156,7 @@ Python 3.13 · **uv** (packages and Python version) · **ruff** (lint and format
 
 ### Who writes what
 
-This is a working agreement for this project, not a rule.
-
-- **The Owner writes:** the LangGraph graph, state, nodes, tools, retrieval, the router and Fallback Responder, and the CDK stacks.
-- **Claude or sub-agents write, with explanations:** the FastAPI and Lambda glue, the Dockerfile, CI, test scaffolding and the portfolio chat UI.
+Claude Code and its sub-agents implement everything, including the graph and the CDK stacks, working from the spec and tickets in GitHub Issues. The Owner reviews and decides. Speed of delivery comes first; learning the internals is deferred to a later pass.
 
 ## 11. UI design system
 
