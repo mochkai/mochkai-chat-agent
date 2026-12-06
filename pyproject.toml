@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Mochkai: a LangGraph chat agent that answers questions about its Owner."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
-dependencies = []
+dependencies = [
+    "langchain-aws>=1.10.0",
+    "langchain-core>=1.9.1",
+    "langgraph>=1.2.25",
+    "pydantic-settings>=2.16.4",
+]
+
+[project.scripts]
+mochkai-chat = "mochkai.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9,<0.14"]
@@ -12,6 +20,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "botocore-stubs>=1.43.126",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",

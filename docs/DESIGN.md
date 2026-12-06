@@ -14,8 +14,8 @@ A chat **Assistant** embedded in the **Owner**'s portfolio that answers **Visito
 
 The project has two goals, in this order:
 
-1. **Learning.** Build an agent from scratch with Python and LangGraph, deploy it to AWS with CDK, and understand every moving part.
-2. **Portfolio piece.** A working, public, well-documented demo, including a visible view of how the agent "thinks".
+1. **Speed of delivery and a portfolio piece.** Ship a working, public, well-documented demo quickly, including a visible view of how the agent "thinks". Claude Code and its sub-agents implement it; the Owner reviews (see section 10, "Who writes what").
+2. **Learning (deferred).** Understanding every moving part of the Python, LangGraph and AWS CDK stack comes in a later pass, once the Assistant is live.
 
 ### Non-goals
 

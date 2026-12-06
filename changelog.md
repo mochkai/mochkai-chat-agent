@@ -11,10 +11,17 @@ All notable changes to this project are documented here. The format is based on 
 - Architecture, LangGraph flow, ingest pipeline and request-lifecycle sequence diagrams (Lucidchart, with PNG exports in `docs/diagrams/`).
 - Python 3.13 tooling skeleton: uv project (`pyproject.toml`, `uv.lock`), ruff, pyright (strict), pytest, the `src/mochkai/` package layout with empty subpackages, placeholder `knowledge/`, `evals/`, `scripts/` and `infra/` folders, and a GitHub Actions CI workflow.
 - `AGENTS.md` (with `CLAUDE.md` importing it) and `docs/agents/` config for Matt Pocock's engineering skills (GitHub Issues tracker, default triage labels, single-context domain docs).
+- Local command-line chat (milestone 1, #4): `uv run mochkai-chat` talks to Claude on Amazon Bedrock (`us-west-2`), Haiku by default and Sonnet with `--model sonnet` or `MOCHKAI_MODEL=sonnet`. `/new` starts a new conversation; follow-ups see earlier turns of the same conversation (in-memory checkpointer, one thread per conversation id).
+- Graph factory `mochkai.graph.build_graph`, which takes the chat model, system prompt and checkpointer as arguments, plus seam-1 tests with a scripted fake chat model.
+- System prompt built from Knowledge Base files: the Personality Profile, scope rules (third person, "I don't know", Contact Redirect, declining Off-topic Questions), the off-limits list and the Work History.
+- Template Knowledge Base files for the Owner to fill in: `knowledge/personality.md`, `knowledge/off-limits.md` and `knowledge/work-history/example-role.md`.
+- Pydantic settings (`MOCHKAI_*` environment variables) and `.env.example`; LangSmith tracing is switched on by the `LANGSMITH_*` environment variables only.
+- Dependencies: `langgraph`, `langchain-aws`, `langchain-core`, `pydantic-settings`; dev: `botocore-stubs`.
 
 ### Changed
 
 - Claude Code and sub-agents now implement all milestones (DESIGN.md "Who writes what").
+- DESIGN.md section 1 now lists speed of delivery and the portfolio piece as the first goal, with learning deferred; the README matches.
 
 - API Gateway (REST API) now fronts the Chat API Lambda, replacing the Lambda Function URL, for throttling and request controls.
 - The design doc moved to `docs/DESIGN.md` and now also holds the UI design system.
