@@ -44,4 +44,13 @@ The whole stack scales to zero and is designed to stay **under $20/month** ([ADR
 
 ## Getting started
 
-Coming with milestone 1. The planned tooling is Python 3.13 with [uv](https://docs.astral.sh/uv/), ruff, pyright and pytest.
+Requires [uv](https://docs.astral.sh/uv/). It installs Python 3.13 itself.
+
+```bash
+uv sync                                  # install Python 3.13 and all dependencies
+uv run ruff check && uv run ruff format  # lint and format
+uv run pyright                           # type check (strict)
+uv run pytest                            # run the tests
+```
+
+The chat itself arrives with milestone 1.
