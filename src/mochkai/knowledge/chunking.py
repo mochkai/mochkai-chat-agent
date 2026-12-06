@@ -23,7 +23,7 @@ DEFAULT_MAX_TOKENS = 500
 CHARS_PER_TOKEN = 4
 
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
-_FENCE = re.compile(r"^\s*(```|~~~)")
+_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 _BLANK_LINES = re.compile(r"\n\s*\n")
 
 
@@ -68,11 +68,17 @@ def split_sections(body: str) -> list[tuple[tuple[str, ...], str]]:
     """
     sections: list[tuple[tuple[str, ...], list[str]]] = [((), [])]
     stack: list[tuple[int, str]] = []
-    in_fence = False
+    fence = ""  # the opening fence marker while inside a code block, else ""
     for line in body.splitlines():
-        if _FENCE.match(line):
-            in_fence = not in_fence
-        match = None if in_fence else _HEADING.match(line)
+        fence_match = _FENCE.match(line)
+        if fence_match:
+            marker = fence_match.group(1)
+            if not fence:
+                fence = marker
+            # Only a fence of the same character and at least the same length closes it.
+            elif marker[0] == fence[0] and len(marker) >= len(fence):
+                fence = ""
+        match = None if fence else _HEADING.match(line)
         if match is None:
             sections[-1][1].append(line)
             continue

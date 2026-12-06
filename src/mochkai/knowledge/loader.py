@@ -4,7 +4,7 @@ Only markdown files inside the content folders (``work-history/``, ``projects/``
 ``stories/`` and ``personal/``) are loaded. The Personality Profile
 (``personality.md``), the off-limits list (``off-limits.md``) and the FAQ rules
 (``faq.yaml``) live at the Knowledge Base root and are never loaded here, so they are
-never embedded. Template files (a name starting with ``_`` or containing ``template``)
+never embedded. Template files (a name starting with ``_``, or named exactly ``template.md``)
 and ``README.md`` files are skipped too.
 """
 
@@ -146,12 +146,16 @@ def is_skipped_file(path: Path) -> bool:
         path: The file path.
 
     Returns:
-        True for ``README.md``, templates (name starts with ``_`` or contains
-        ``template``) and the never-embedded files.
+        True for ``README.md``, templates (name starts with ``_`` or the stem is
+        exactly ``template``) and the never-embedded files. The system prompt loader
+        (``mochkai.graph.prompt``) uses the same rule for Work History files.
     """
     name = path.name.lower()
     return (
-        name == "readme.md" or name.startswith("_") or "template" in name or name in NEVER_EMBEDDED
+        name == "readme.md"
+        or name.startswith("_")
+        or path.stem.lower() == "template"
+        or name in NEVER_EMBEDDED
     )
 
 

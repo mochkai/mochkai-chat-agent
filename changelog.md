@@ -14,12 +14,13 @@ All notable changes to this project are documented here. The format is based on 
 - Local command-line chat (milestone 1, #4): `uv run mochkai-chat` talks to Claude on Amazon Bedrock (`us-west-2`), Haiku by default and Sonnet with `--model sonnet` or `MOCHKAI_MODEL=sonnet`. `/new` starts a new conversation; follow-ups see earlier turns of the same conversation (in-memory checkpointer, one thread per conversation id).
 - Graph factory `mochkai.graph.build_graph`, which takes the chat model, system prompt and checkpointer as arguments, plus seam-1 tests with a scripted fake chat model.
 - System prompt built from Knowledge Base files: the Personality Profile, scope rules (third person, "I don't know", Contact Redirect, declining Off-topic Questions), the off-limits list and the Work History.
-- Template Knowledge Base files for the Owner to fill in: `knowledge/personality.md`, `knowledge/off-limits.md` and `knowledge/work-history/example-role.md`.
+- Template Knowledge Base files for the Owner to fill in: `knowledge/personality.md`, `knowledge/off-limits.md` and `knowledge/work-history/_template.md`.
 - Pydantic settings (`MOCHKAI_*` environment variables) and `.env.example`; LangSmith tracing is switched on by the `LANGSMITH_*` environment variables only.
 - Dependencies: `langgraph`, `langchain-aws`, `langchain-core`, `pydantic-settings`; dev: `botocore-stubs`.
 - Knowledge Base ingest (`src/mochkai/knowledge/`): per-content-type front matter schemas (Work History, Portfolio Projects, Project Stories, Personal Notes) with validation errors that name the file; heading-based chunking at about 500 tokens; the `VectorStore` interface with an in-memory implementation; the Embedder interface with Titan Text Embeddings v2 (1024 dimensions, normalized) and a deterministic offline fake; and `ingest()`, which replaces each source's records and removes records of deleted sources. The Personality Profile, off-limits list and FAQ rules are never embedded.
 - `mochkai-ingest` console script and `scripts/ingest.py` to run ingest locally against the in-memory store with `--embedder fake|titan`.
-- Templates for Portfolio Projects, Project Stories and Personal Notes (`knowledge/*/_template.md`), and a fixture Knowledge Base for tests (`tests/fixtures/knowledge/`).
+- Templates for Portfolio Projects, Project Stories and Personal Notes (`knowledge/*/_template.md`), and a fixture Knowledge Base for ingest tests (`tests/fixtures/kb-ingest/`).
+- Template files (name starting with `_`, or exactly `template.md`) and `README.md` are skipped by both ingest and the system prompt's Work History loader (one shared rule). The Work History template was renamed from `example-role.md` to `_template.md` and its front matter now validates against the Work History schema.
 - ADR-0003: chunk the Knowledge Base by heading, about 500 tokens, with an estimated token count.
 - Dependencies: `pydantic`, `pyyaml`, `boto3`; dev: `types-pyyaml`, `boto3-stubs[bedrock-runtime]`.
 

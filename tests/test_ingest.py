@@ -266,10 +266,51 @@ def test_missing_knowledge_base_folder_fails(tmp_path: Path, store: InMemoryVect
         ingest(tmp_path / "nope", FakeEmbedder(), store)
 
 
-@pytest.mark.parametrize("folder", ["projects", "stories", "personal"])
+@pytest.mark.parametrize("folder", ["work-history", "projects", "stories", "personal"])
 def test_shipped_templates_satisfy_their_schema(folder: str) -> None:
     template = REPO_KB / folder / "_template.md"
 
     document = parse_document(template.name, template.read_text(), CONTENT_FOLDERS[folder])
 
     assert document.front_matter.title
+
+
+@pytest.mark.parametrize(
+    ("name", "ingested"),
+    [
+        ("templates-engine.md", True),
+        ("my-template-notes.md", True),
+        ("template.md", False),
+        ("Template.md", False),
+        ("_draft.md", False),
+    ],
+)
+def test_only_underscore_files_and_template_md_are_skipped(
+    kb: Path, store: InMemoryVectorStore, name: str, ingested: bool
+) -> None:
+    (kb / "personal" / name).write_text("---\ntitle: Engines\n---\n\nBuilds template engines.\n")
+
+    ingest(kb, FakeEmbedder(), store)
+
+    assert (f"personal/{name}" in store.list_sources()) is ingested
+
+
+def test_mixed_fence_markers_do_not_close_a_code_block(
+    kb: Path, store: InMemoryVectorStore
+) -> None:
+    body = (
+        "## Snippets\n\n"
+        "```text\n~~~\n# not a heading (inside backticks)\n```\n\n"
+        "~~~~\n```\n# not a heading (inside tildes)\n~~~~\n\n"
+        "## After\n\nReal section.\n"
+    )
+    (kb / "personal" / "fences.md").write_text(f"---\ntitle: Fences\n---\n\n{body}")
+
+    ingest(kb, FakeEmbedder(), store)
+
+    headings = [
+        r.metadata["heading"]
+        for r in store.records()
+        if r.metadata["source"] == "personal/fences.md"
+    ]
+    assert headings == ["Snippets", "After"]

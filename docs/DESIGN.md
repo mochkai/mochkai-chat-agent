@@ -113,7 +113,7 @@ The folder decides the content type, and each content type has its own front mat
 | `knowledge/stories/` | **Project Stories** | `questions` (at least one behavioural question) required; `related_to`, `skills` optional |
 | `knowledge/personal/` | **Personal Notes** | none |
 
-Ingest skips `README.md` and templates (file names starting with `_` or containing `template`), and never embeds `personality.md`, `off-limits.md` or `faq.yaml`. Each stored chunk carries the front matter as metadata, plus `source` (path relative to `knowledge/`), `content_type`, `heading` and `chunk_index`. Chunking follows [ADR-0003](adr/0003-heading-based-chunking.md). Run it locally with `uv run mochkai-ingest --show-chunks` (or `scripts/ingest.py`); until the S3 Vectors store exists it writes to an in-memory store, so a run reports what would be stored. `--embedder titan` uses Titan v2 on Bedrock instead of the offline fake.
+Ingest skips `README.md` and templates (file names starting with `_`, or exactly `template.md`; the system prompt's Work History loader skips them too), and never embeds `personality.md`, `off-limits.md` or `faq.yaml`. Each stored chunk carries the front matter as metadata, plus `source` (path relative to `knowledge/`), `content_type`, `heading` and `chunk_index`. Chunking follows [ADR-0003](adr/0003-heading-based-chunking.md). Run it locally with `uv run mochkai-ingest --show-chunks` (or `scripts/ingest.py`); until the S3 Vectors store exists it writes to an in-memory store, so a run reports what would be stored. `--embedder titan` uses Titan v2 on Bedrock instead of the offline fake.
 
 ![Ingest pipeline](diagrams/ingest-pipeline.png)
 
