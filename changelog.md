@@ -10,7 +10,7 @@ All notable changes to this project are documented here. The format is based on 
 - ADR-0001 (serverless-only stack under a $20/month cap) and ADR-0002 (AWS CDK in Python).
 - Architecture, LangGraph flow, ingest pipeline and request-lifecycle sequence diagrams (Lucidchart, with PNG exports in `docs/diagrams/`).
 - Python 3.13 tooling skeleton: uv project (`pyproject.toml`, `uv.lock`), ruff, pyright (strict), pytest, the `src/mochkai/` package layout with empty subpackages, placeholder `knowledge/`, `evals/`, `scripts/` and `infra/` folders, and a GitHub Actions CI workflow.
-- `AGENTS.md` (with `CLAUDE.md` importing it) and `docs/agents/` config for Matt Pocock's engineering skills (GitHub Issues tracker, single-context domain docs).
+- `AGENTS.md` (with `CLAUDE.md` importing it) and `docs/agents/` config for Matt Pocock's engineering skills (GitHub Issues tracker, default triage labels, single-context domain docs).
 
 ### Changed
 
