@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Project definition: `README.md`, `docs/DESIGN.md`, `GLOSSARY.md`.
+- ADR-0001 (serverless-only stack under a $20/month cap) and ADR-0002 (AWS CDK in Python).
+- Architecture, LangGraph flow, ingest pipeline and request-lifecycle sequence diagrams (Lucidchart, with PNG exports in `docs/diagrams/`).
+
+### Changed
+
+- API Gateway (REST API) now fronts the Chat API Lambda, replacing the Lambda Function URL, for throttling and request controls.
+- The design doc moved to `docs/DESIGN.md` and now also holds the UI design system.
