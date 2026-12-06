@@ -23,9 +23,15 @@ All notable changes to this project are documented here. The format is based on 
 - Template files (name starting with `_`, or exactly `template.md`) and `README.md` are skipped by both ingest and the system prompt's Work History loader (one shared rule). The Work History template was renamed from `example-role.md` to `_template.md` and its front matter now validates against the Work History schema.
 - ADR-0003: chunk the Knowledge Base by heading, about 500 tokens, with an estimated token count.
 - Dependencies: `pydantic`, `pyyaml`, `boto3`; dev: `types-pyyaml`, `boto3-stubs[bedrock-runtime]`.
+- Router and Fallback Responder (milestone 3, #8): the graph now starts at a deterministic `router` node that sends a turn to `fallback_responder` (no LLM call) when the kill switch is on or a short question matches an FAQ Rule, and to `assistant` otherwise. With the kill switch on and no matching rule, the Fallback Responder gives a generic answer linking the portfolio and the contact page. Fallback replies carry their links in the text and in `response_metadata`.
+- FAQ Rules file format (`knowledge/faq.yaml`, version 1), validated on load with errors that name the rule; whole-word phrase matching on normalized text, limited to messages of at most `MOCHKAI_FAQ_MAX_WORDS` words (default 12). Placeholder rules ship in `knowledge/faq.yaml` for the Owner to edit, and test fixtures in `tests/fixtures/faq/`.
+- `KillSwitch` protocol with an in-memory `StaticKillSwitch`; `build_graph` takes `faq_rules`, `kill_switch`, `faq_max_words`, `portfolio_url` and `contact_url` keyword arguments with defaults.
+- `mochkai-chat` loads `faq.yaml` from the Knowledge Base folder (missing file: no rules; malformed: exits with an error), adds `--kill-switch`, and prints Fallback Responder replies with their links as `assistant (fallback)>`.
+- Settings `MOCHKAI_PORTFOLIO_URL` and `MOCHKAI_FAQ_MAX_WORDS`.
 
 ### Changed
 
+- DESIGN.md section 12: the FAQ rule format and matching question is decided (section 5, "FAQ rules"); `GLOSSARY.md` adds **FAQ Rule**.
 - Claude Code and sub-agents now implement all milestones (DESIGN.md "Who writes what").
 - DESIGN.md section 1 now lists speed of delivery and the portfolio piece as the first goal, with learning deferred; the README matches.
 

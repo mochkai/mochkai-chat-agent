@@ -1,0 +1,69 @@
+# FAQ rules for the Fallback Responder. Written by the Owner; never embedded.
+#
+# TEMPLATE: every answer and link below is a placeholder. Replace them with real
+# content before going live. See docs/DESIGN.md section 5 ("FAQ rules").
+#
+# How matching works:
+# - Only short Visitor messages (12 words or fewer by default) are checked.
+# - Case, punctuation and apostrophes are ignored ("What's your stack?" -> "whats your stack").
+# - A phrase matches when all its words appear next to each other, as whole words.
+# - Rules are checked top to bottom; the first rule with a matching phrase answers.
+# - Phrases are plain words, not regular expressions.
+#
+# Answers are markdown and talk about the Owner in the third person.
+# Links are optional; each needs a label and an http(s) URL.
+
+version: 1
+rules:
+  - id: tech-stack
+    match:
+      - "tech stack"
+      - "stack"
+      - "technologies"
+      - "programming languages"
+    answer: >-
+      PLACEHOLDER: one or two sentences about the languages, frameworks and cloud
+      services the Owner works with most.
+    links:
+      - label: "GitHub"
+        url: "https://github.com/"
+
+  - id: location
+    match:
+      - "where is he based"
+      - "where does he live"
+      - "location"
+      - "time zone"
+      - "timezone"
+    answer: >-
+      PLACEHOLDER: the region or time zone the Owner works from and whether they
+      work remotely. Keep it general; no addresses.
+
+  - id: contact
+    match:
+      - "contact"
+      - "get in touch"
+      - "reach him"
+      - "email"
+      - "hire him"
+      - "book a call"
+    answer: >-
+      PLACEHOLDER: the best way to reach the Owner is through the contact page on
+      the portfolio, which also links a booking calendar.
+    links:
+      - label: "Contact page"
+        url: "https://example.com/contact"
+
+  - id: links
+    match:
+      - "github"
+      - "linkedin"
+      - "resume"
+      - "cv"
+    answer: >-
+      PLACEHOLDER: where to find the Owner's code, profile and resume.
+    links:
+      - label: "GitHub"
+        url: "https://github.com/"
+      - label: "LinkedIn"
+        url: "https://www.linkedin.com/"

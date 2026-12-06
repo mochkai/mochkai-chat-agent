@@ -11,3 +11,7 @@ milestone 2 chunks and embeds everything here into S3 Vectors.
 replace. Each content folder has a `_template.md` to copy; files whose name starts with
 `_` (or is exactly `template.md`) are never ingested and never put in the prompt. HTML
 comments (`<!-- ... -->`) are notes for the Owner and never reach the prompt.
+
+`faq.yaml` holds the FAQ Rules the Fallback Responder answers from without calling the
+LLM. It ships with placeholder answers; the comments at the top of the file explain the
+format and how matching works.

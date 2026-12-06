@@ -13,6 +13,8 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from mochkai.fallback import DEFAULT_CONTACT_URL, DEFAULT_FAQ_MAX_WORDS, DEFAULT_PORTFOLIO_URL
+
 ModelChoice = Literal["haiku", "sonnet"]
 """The Claude family the Assistant runs on. Haiku is the cheap default."""
 
@@ -36,6 +38,12 @@ class Settings(BaseSettings):
         knowledge_dir: Folder that holds the Knowledge Base.
         owner_name: How the Assistant refers to the Owner.
         contact_url: The portfolio contact page used in Contact Redirects, if known.
+            Left unset, the system prompt describes the page without a URL and the
+            Fallback Responder links a placeholder (see ``contact_page_url``).
+        portfolio_url: The portfolio's home page, linked by the Fallback Responder's
+            generic answer. The default is a placeholder.
+        faq_max_words: Longest Visitor message, in words, that the router tries to
+            answer from an FAQ rule. Longer messages always reach the Assistant.
     """
 
     model_config = SettingsConfigDict(env_prefix="MOCHKAI_", extra="ignore")
@@ -49,6 +57,17 @@ class Settings(BaseSettings):
     knowledge_dir: Path = Path("knowledge")
     owner_name: str = "Thiago"
     contact_url: str | None = None
+    portfolio_url: str = DEFAULT_PORTFOLIO_URL
+    faq_max_words: int = Field(default=DEFAULT_FAQ_MAX_WORDS, gt=0)
+
+    @property
+    def contact_page_url(self) -> str:
+        """Return the contact page URL for links, falling back to a placeholder.
+
+        Returns:
+            ``contact_url`` if set, otherwise ``DEFAULT_CONTACT_URL``.
+        """
+        return self.contact_url or DEFAULT_CONTACT_URL
 
     @property
     def chat_model_id(self) -> str:

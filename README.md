@@ -61,11 +61,14 @@ The local chat talks to real Amazon Bedrock in `us-west-2`, so it needs AWS cred
 uv run mochkai-chat                      # Claude Haiku (default)
 uv run mochkai-chat --model sonnet       # Claude Sonnet
 uv run mochkai-chat --conversation-id demo-1
+uv run mochkai-chat --kill-switch        # only the Fallback Responder answers (no LLM)
 ```
 
 Inside the chat, `/new` starts a new conversation and `/quit` (or Ctrl-D) leaves. Follow-up questions see the earlier turns of the same conversation; memory is in-process only for now.
 
 The system prompt is built from the Knowledge Base: `knowledge/personality.md`, `knowledge/off-limits.md` and every file in `knowledge/work-history/`. The shipped files are templates for the Owner to replace.
+
+Short questions that match an FAQ Rule in `knowledge/faq.yaml` are answered by the Fallback Responder without calling the LLM, and printed as `assistant (fallback)>` with their links. See `docs/DESIGN.md` section 5, "FAQ rules".
 
 **Settings** (environment variables, see `src/mochkai/settings.py` and [`.env.example`](.env.example)):
 
@@ -79,7 +82,9 @@ The system prompt is built from the Knowledge Base: `knowledge/personality.md`, 
 | `MOCHKAI_TEMPERATURE` | model default | Sampling temperature (0 to 1) |
 | `MOCHKAI_KNOWLEDGE_DIR` | `knowledge` | Knowledge Base folder |
 | `MOCHKAI_OWNER_NAME` | `Thiago` | How the Assistant names the Owner |
-| `MOCHKAI_CONTACT_URL` | unset | Contact page used in Contact Redirects |
+| `MOCHKAI_CONTACT_URL` | unset | Contact page used in Contact Redirects (the Fallback Responder links `https://example.com/contact` while unset) |
+| `MOCHKAI_PORTFOLIO_URL` | `https://example.com` | Portfolio link in the Fallback Responder's kill-switch answer |
+| `MOCHKAI_FAQ_MAX_WORDS` | `12` | Longest question, in words, checked against FAQ Rules |
 
 **LangSmith tracing** is controlled by LangSmith's own environment variables only; nothing in the code turns it on:
 

@@ -25,6 +25,10 @@ _Avoid_: Bot, clone, avatar, digital twin
 A cheap, non-LLM version of the **Assistant** that answers basic questions or points **Visitors** to resources by matching keywords in their question.
 _Avoid_: Dumb bot, offline mode
 
+**FAQ Rule**:
+An Owner-written entry that pairs keyword phrases with a ready-made answer and links; when a short **Visitor** question contains one of the phrases, the **Fallback Responder** gives that answer.
+_Avoid_: Canned response, intent, pattern
+
 ## Conversation scope
 
 **On-topic Question**:
