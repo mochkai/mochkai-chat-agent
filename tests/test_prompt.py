@@ -59,8 +59,21 @@ def test_shipped_templates_load() -> None:
     knowledge = load_prompt_knowledge(REPO_KB)
     assert knowledge.personality_profile
     assert knowledge.off_limits
-    assert knowledge.work_history
+    assert knowledge.work_history == ()  # work-history/_template.md is skipped
     assert "TEMPLATE" not in knowledge.personality_profile  # authoring notes are stripped
+
+
+def test_work_history_templates_and_readme_are_not_in_the_prompt(tmp_path: Path) -> None:
+    (tmp_path / "personality.md").write_text("Calm.\n")
+    (tmp_path / "off-limits.md").write_text("- Salary\n")
+    history = tmp_path / "work-history"
+    history.mkdir()
+    (history / "2020-01-real.md").write_text("Real role.\n")
+    (history / "_template.md").write_text("Template role.\n")
+    (history / "template.md").write_text("Another template.\n")
+    (history / "README.md").write_text("Notes.\n")
+
+    assert load_prompt_knowledge(tmp_path).work_history == ("Real role.",)
 
 
 @pytest.mark.parametrize(

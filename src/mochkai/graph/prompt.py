@@ -12,6 +12,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from mochkai.knowledge.loader import is_skipped_file
+
 logger = logging.getLogger(__name__)
 
 PERSONALITY_FILE = "personality.md"
@@ -32,6 +34,7 @@ class PromptKnowledge:
         personality_profile: The Personality Profile (markdown body).
         off_limits: The off-limits list (markdown body).
         work_history: One markdown body per Work History file, in file-name order.
+            Templates and ``README.md`` are skipped, with the same rule as ingest.
     """
 
     personality_profile: str
@@ -85,7 +88,11 @@ def load_prompt_knowledge(knowledge_dir: Path) -> PromptKnowledge:
     off_limits = _read_body(knowledge_dir / OFF_LIMITS_FILE)
 
     history_dir = knowledge_dir / WORK_HISTORY_DIR
-    history_files = sorted(history_dir.glob("*.md")) if history_dir.is_dir() else []
+    history_files = (
+        sorted(path for path in history_dir.glob("*.md") if not is_skipped_file(path))
+        if history_dir.is_dir()
+        else []
+    )
     if not history_files:
         logger.warning("No Work History files found in %s", history_dir)
     work_history = tuple(_read_body(path) for path in history_files)

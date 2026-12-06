@@ -102,6 +102,19 @@ Hand-curated markdown in this **public** repo is the source of truth, so it must
 
 Each file carries YAML front matter (e.g. role, dates, skills, links). An **ingest script** (run locally and in GitHub Actions) chunks the files, embeds them with Titan v2 and upserts them into S3 Vectors.
 
+### Front matter
+
+The folder decides the content type, and each content type has its own front matter schema (Pydantic models in `src/mochkai/knowledge/schemas.py`). Unknown fields are rejected, and missing or invalid front matter fails ingest with a message naming the file. Every type has `title` (required) and `tags` (optional list).
+
+| Folder | Content type | Fields beyond `title` and `tags` |
+|---|---|---|
+| `knowledge/work-history/` | **Work History** | `employer`, `role`, `start` (`YYYY-MM`) required; `end` (`YYYY-MM`, omitted for a current role), `location`, `skills` optional |
+| `knowledge/projects/` | **Portfolio Projects** | `summary` required; `tech`, `year`, `links` (list of `label` + `url`) optional |
+| `knowledge/stories/` | **Project Stories** | `questions` (at least one behavioural question) required; `related_to`, `skills` optional |
+| `knowledge/personal/` | **Personal Notes** | none |
+
+Ingest skips `README.md` and templates (file names starting with `_`, or exactly `template.md`; the system prompt's Work History loader skips them too), and never embeds `personality.md`, `off-limits.md` or `faq.yaml`. Each stored chunk carries the front matter as metadata, plus `source` (path relative to `knowledge/`), `content_type`, `heading` and `chunk_index`. Chunking follows [ADR-0003](adr/0003-heading-based-chunking.md). Run it locally with `uv run mochkai-ingest --show-chunks` (or `scripts/ingest.py`); until the S3 Vectors store exists it writes to an in-memory store, so a run reports what would be stored. `--embedder titan` uses Titan v2 on Bedrock instead of the offline fake.
+
 ![Ingest pipeline](diagrams/ingest-pipeline.png)
 
 ## 6. Proposed repository layout
@@ -164,7 +177,7 @@ The chat UI lives in the portfolio repo, and its components follow the portfolio
 
 ## 12. Open questions (decide at the relevant milestone)
 
-- Chunking strategy and chunk size for the Knowledge Base (M2).
+- ~~Chunking strategy and chunk size for the Knowledge Base (M2).~~ **Decided:** chunk by heading, about 500 tokens per chunk (estimated as characters / 4), splitting long sections on paragraphs. See [ADR-0003](adr/0003-heading-based-chunking.md) and section 5.
 - Format of the FAQ keyword rules and how the router matches them (M3).
 - Concrete limits: max message length, turns per conversation, requests per IP per hour (M4).
 - API contract: request and response shape, and the SSE event types used for the live panel (M4/M6).
