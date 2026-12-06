@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format is based on 
 - Template Knowledge Base files for the Owner to fill in: `knowledge/personality.md`, `knowledge/off-limits.md` and `knowledge/work-history/example-role.md`.
 - Pydantic settings (`MOCHKAI_*` environment variables) and `.env.example`; LangSmith tracing is switched on by the `LANGSMITH_*` environment variables only.
 - Dependencies: `langgraph`, `langchain-aws`, `langchain-core`, `pydantic-settings`; dev: `botocore-stubs`.
+- Knowledge Base ingest (`src/mochkai/knowledge/`): per-content-type front matter schemas (Work History, Portfolio Projects, Project Stories, Personal Notes) with validation errors that name the file; heading-based chunking at about 500 tokens; the `VectorStore` interface with an in-memory implementation; the Embedder interface with Titan Text Embeddings v2 (1024 dimensions, normalized) and a deterministic offline fake; and `ingest()`, which replaces each source's records and removes records of deleted sources. The Personality Profile, off-limits list and FAQ rules are never embedded.
+- `mochkai-ingest` console script and `scripts/ingest.py` to run ingest locally against the in-memory store with `--embedder fake|titan`.
+- Templates for Portfolio Projects, Project Stories and Personal Notes (`knowledge/*/_template.md`), and a fixture Knowledge Base for tests (`tests/fixtures/knowledge/`).
+- ADR-0003: chunk the Knowledge Base by heading, about 500 tokens, with an estimated token count.
+- Dependencies: `pydantic`, `pyyaml`, `boto3`; dev: `types-pyyaml`, `boto3-stubs[bedrock-runtime]`.
 
 ### Changed
 
