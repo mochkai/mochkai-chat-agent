@@ -28,6 +28,7 @@ All notable changes to this project are documented here. The format is based on 
 - `KillSwitch` protocol with an in-memory `StaticKillSwitch`; `build_graph` takes `faq_rules`, `kill_switch`, `faq_max_words`, `portfolio_url` and `contact_url` keyword arguments with defaults.
 - `mochkai-chat` loads `faq.yaml` from the Knowledge Base folder (missing file: no rules; malformed: exits with an error), adds `--kill-switch`, and prints Fallback Responder replies with their links as `assistant (fallback)>`.
 - Settings `MOCHKAI_PORTFOLIO_URL` and `MOCHKAI_FAQ_MAX_WORDS`.
+- `docs/aws-agent-access.md`: the `claude-agent-mochkai` AWS profile for coding agents (managed in the private `mochkai/aws-platform` repo) and the rules the CDK app must follow under the scoped deploy permissions (bootstrap qualifier `mochkai`, `Mochkai*` stack names, `mochkai-` resource names, permissions boundary, no API Gateway CloudWatch role).
 
 ### Changed
 
